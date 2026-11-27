@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- ToolCabin 2x2 precision grid mark centered inside the 66dp adaptive safe zone -->
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M34,30h15c2.76,0 5,2.24 5,5v15c0,2.76 -2.24,5 -5,5H34c-2.76,0 -5,-2.24 -5,-5V35C29,32.24 31.24,30 34,30z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M59,30h15c2.76,0 5,2.24 5,5v15c0,2.76 -2.24,5 -5,5H59c-2.76,0 -5,-2.24 -5,-5V35C54,32.24 56.24,30 59,30z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M34,55h15c2.76,0 5,2.24 5,5v15c0,2.76 -2.24,5 -5,5H34c-2.76,0 -5,-2.24 -5,-5V60C29,57.24 31.24,55 34,55z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M59,55h15c2.76,0 5,2.24 5,5v15c0,2.76 -2.24,5 -5,5H59c-2.76,0 -5,-2.24 -5,-5V60C54,57.24 56.24,55 59,55z" />
+</vector>

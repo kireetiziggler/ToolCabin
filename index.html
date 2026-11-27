@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ToolCabin – Free Online PDF, Media, Finance & Developer Tools</title>
+    <meta
+      name="description"
+      content="Convert, compress, calculate, and organize with ToolCabin. 100+ free privacy-first PDF, image, video, audio, finance, land, currency, resume, and dev tools."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#0F172A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ToolCabin" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ToolCabin" />
+    <meta property="og:title" content="ToolCabin – Every Tool You Need. One Place." />
+    <meta
+      property="og:description"
+      content="Convert, compress, calculate, and organize with 100+ free, privacy-first browser tools for PDF, media, Indian finance, land area, resumes, and developers."
+    />
+    <meta property="og:image" content="/src/assets/images/hero_precision_toolbox_1795798384761.jpg" />
+    <meta property="og:image:alt" content="ToolCabin precision online utilities studio" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ToolCabin – Every Tool You Need. One Place." />
+    <meta
+      name="twitter:description"
+      content="Convert, compress, calculate, and organize with 100+ free, privacy-first online tools."
+    />
+    <meta name="twitter:image" content="/src/assets/images/hero_precision_toolbox_1795798384761.jpg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "ToolCabin",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires modern HTML5 browser with JavaScript enabled",
+            "description": "Free, privacy-first online utilities for PDF, images, video, audio, Indian financial calculators, regional land measurement converters, live world currency conversion, resume building, ATS analysis, and developer tools.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "name": "ToolCabin",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "/directory?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('toolnest-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (stored === 'dark' || (!stored && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased dark:bg-[#090d16] dark:text-slate-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

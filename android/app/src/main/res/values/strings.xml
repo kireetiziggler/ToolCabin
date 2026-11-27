@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ToolCabin</string>
+    <string name="title_activity_main">ToolCabin</string>
+    <string name="package_name">com.toolcabin.app</string>
+    <string name="custom_url_scheme">com.toolcabin.app</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "ToolNest",
+  "description": "Everything you need. One simple toolbox. Free, privacy-first online PDF, image, video, audio, financial, land unit, currency, career, and developer utilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
