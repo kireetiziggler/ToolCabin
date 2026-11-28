@@ -3,6 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { ConsentPreferencesCard } from '../components/ConsentBanner';
 import { TOOLS_REGISTRY } from '../config/toolsRegistry';
 import { usePageSEO } from '../hooks/usePageSEO';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 const PageContainer: React.FC<{ title: string; subtitle: string; children: React.ReactNode }> = ({
   title,
@@ -44,6 +45,17 @@ export const AboutPage: React.FC = () => {
       <p>
         All tools on ToolCabin are free for visitors. Advertising integrations are disabled by default (<code>ADS_ENABLED=false</code>). When enabled by the publisher after review and consent setup, Website placements use Google AdSense while the Android app uses a separate Google AdMob integration—never overlaying upload buttons, conversion controls, progress indicators, or download actions.
       </p>
+      <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50/80 p-5 dark:border-slate-800 dark:bg-slate-900/70">
+        <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Creator &amp; Developer
+        </p>
+        <p className="mt-1.5 font-display text-lg font-bold text-slate-950 dark:text-white">
+          Developed by Kireeti Ziggler❤️
+        </p>
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+          Crafted with care to keep everyday digital utilities fast, private, and free for everyone.
+        </p>
+      </div>
     </PageContainer>
   );
 };
@@ -222,11 +234,7 @@ export const ContactFeedbackPage: React.FC = () => {
             e.preventDefault();
             if (!message.trim()) return;
             const summary = `[ToolCabin Feedback — ${topic}]\n${message.trim()}`;
-            try {
-              await navigator.clipboard.writeText(summary);
-            } catch {
-              // fallback silently if clipboard restricted
-            }
+            await copyTextToClipboard(summary);
             setSubmitted(true);
           }}
           className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900"

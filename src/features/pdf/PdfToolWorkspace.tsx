@@ -19,6 +19,7 @@ import {
   stripExtension,
   triggerBlobDownload,
 } from '../../utils/fileValidation';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import { useGlobalProgressSync } from '../../utils/globalProgress';
 
 interface PdfToolWorkspaceProps {
@@ -325,7 +326,7 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
           if (cancelRef.current) throw new Error('Operation cancelled by user.');
           setStatusMessage(`Merging file ${i + 1} of ${files.length}...`);
           const bytes = await files[i].arrayBuffer();
-          const src = await PDFDocument.load(bytes);
+          const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
           const copied = await merged.copyPages(src, src.getPageIndices());
           copied.forEach((p) => merged.addPage(p));
           setProgress(Math.round(((i + 1) / files.length) * 90));
@@ -386,7 +387,7 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
         if (compressMode === 'structure') {
           setStatusMessage('Optimizing PDF object streams locally...');
           const { PDFDocument } = await loadPdfLib();
-          const doc = await PDFDocument.load(bytes);
+          const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
           doc.setTitle(doc.getTitle() || '');
           setProgress(65);
           const saved = await doc.save({ useObjectStreams: true, addDefaultPage: false });
@@ -398,7 +399,7 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
           ]);
         } else {
           const [pdfjs, { PDFDocument }] = await Promise.all([loadPdfJs(), loadPdfLib()]);
-          const pdf = await pdfjs.getDocument({ data: bytes.slice(0) }).promise;
+          const pdf = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)) }).promise;
           const outDoc = await PDFDocument.create();
           for (let i = 1; i <= pdf.numPages; i++) {
             if (cancelRef.current) throw new Error('Operation cancelled by user.');
@@ -438,7 +439,7 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
         const ext = isPng ? 'png' : 'jpg';
         const pdfjs = await loadPdfJs();
         const bytes = await files[0].arrayBuffer();
-        const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+        const pdf = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)) }).promise;
         const results: OutputArtifact[] = [];
 
         for (let i = 1; i <= pdf.numPages; i++) {
@@ -477,7 +478,7 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
       else if (mode === 'split' || mode === 'extract' || mode === 'delete' || mode === 'reorder') {
         const { PDFDocument } = await loadPdfLib();
         const bytes = await files[0].arrayBuffer();
-        const srcDoc = await PDFDocument.load(bytes);
+        const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
         const total = srcDoc.getPageCount();
 
         if (mode === 'split') {
@@ -530,7 +531,7 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
       else if (mode === 'rotate') {
         const { PDFDocument, degrees } = await loadPdfLib();
         const bytes = await files[0].arrayBuffer();
-        const doc = await PDFDocument.load(bytes);
+        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
         const total = doc.getPageCount();
         let targetIndices = Array.from({ length: total }, (_, i) => i);
         if (!rotateAll) {
@@ -551,7 +552,7 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
       else if (mode === 'extract-text' || mode === 'pdf-to-docx') {
         const pdfjs = await loadPdfJs();
         const bytes = await files[0].arrayBuffer();
-        const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+        const pdf = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)) }).promise;
         const pageTexts: string[] = [];
 
         for (let i = 1; i <= pdf.numPages; i++) {
@@ -603,7 +604,7 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
       else if (mode === 'metadata') {
         const { PDFDocument } = await loadPdfLib();
         const bytes = await files[0].arrayBuffer();
-        const doc = await PDFDocument.load(bytes);
+        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
         doc.setTitle(editTitle);
         doc.setAuthor(editAuthor);
         doc.setSubject(editSubject);
@@ -624,7 +625,7 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
         }
         const { PDFDocument } = await loadPdfLib();
         const bytes = await files[0].arrayBuffer();
-        const doc = await PDFDocument.load(bytes);
+        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
         setStatusMessage('Encrypting PDF locally...');
         doc.encrypt({
           userPassword: password,
@@ -651,7 +652,7 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
         setStatusMessage('Verifying password and rebuilding unlocked pages locally...');
         const [pdfjs, { PDFDocument }] = await Promise.all([loadPdfJs(), loadPdfLib()]);
         const bytes = await files[0].arrayBuffer();
-        const pdf = await pdfjs.getDocument({ data: bytes, password }).promise;
+        const pdf = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), password }).promise;
         const unlockedDoc = await PDFDocument.create();
         for (let i = 1; i <= pdf.numPages; i++) {
           if (cancelRef.current) throw new Error('Operation cancelled by user.');
@@ -682,7 +683,7 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
       else if (mode === 'page-numbers') {
         const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
         const bytes = await files[0].arrayBuffer();
-        const doc = await PDFDocument.load(bytes);
+        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
         const font = await doc.embedFont(StandardFonts.Helvetica);
         const pages = doc.getPages();
         pages.forEach((page, i) => {
@@ -706,16 +707,22 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
 
       // 12. WATERMARK
       else if (mode === 'watermark') {
-        if (!watermarkText.trim()) throw new Error('Enter watermark text.');
+        const safeWatermark = watermarkText
+          .trim()
+          .replace(/[^\x20-\x7E\u00A0-\u00FF]/g, ' ')
+          .trim();
+        if (!safeWatermark) {
+          throw new Error('Enter watermark text using standard Latin characters.');
+        }
         const { PDFDocument, StandardFonts, rgb, degrees } = await loadPdfLib();
         const bytes = await files[0].arrayBuffer();
-        const doc = await PDFDocument.load(bytes);
+        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
         const font = await doc.embedFont(StandardFonts.HelveticaBold);
         const pages = doc.getPages();
         pages.forEach((page) => {
           const { width, height } = page.getSize();
-          const textWidth = font.widthOfTextAtSize(watermarkText, watermarkSize);
-          page.drawText(watermarkText, {
+          const textWidth = font.widthOfTextAtSize(safeWatermark, watermarkSize);
+          page.drawText(safeWatermark, {
             x: Math.max(24, (width - textWidth * 0.7) / 2),
             y: height / 2 - watermarkSize / 2,
             size: watermarkSize,
@@ -1381,9 +1388,10 @@ export const PdfToolWorkspace: React.FC<PdfToolWorkspaceProps> = ({ mode, toolNa
             <button
               type="button"
               onClick={async () => {
-                await navigator.clipboard.writeText(extractedText);
-                setCopied(true);
-                setTimeout(() => setCopied(false), 1800);
+                if (await copyTextToClipboard(extractedText)) {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1800);
+                }
               }}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >

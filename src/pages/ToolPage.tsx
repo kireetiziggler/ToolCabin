@@ -112,33 +112,38 @@ export const ToolPage: React.FC<ToolPageProps> = ({
   const renderWorkspace = () => {
     switch (tool.engine) {
       case 'pdf':
-        return <PdfToolWorkspace mode={tool.mode} toolName={tool.name} />;
+        return <PdfToolWorkspace key={tool.slug} mode={tool.mode} toolName={tool.name} />;
       case 'image':
-        return <ImageToolWorkspace mode={tool.mode} toolName={tool.name} />;
+        return <ImageToolWorkspace key={tool.slug} mode={tool.mode} toolName={tool.name} />;
       case 'video':
-        return <VideoToolWorkspace mode={tool.mode} toolName={tool.name} />;
+        return <VideoToolWorkspace key={tool.slug} mode={tool.mode} toolName={tool.name} />;
       case 'youtube':
-        return <YouTubeAssistantWorkspace />;
+        return <YouTubeAssistantWorkspace key={tool.slug} />;
       case 'audio':
-        return <AudioToolWorkspace mode={tool.mode} toolName={tool.name} />;
+        return <AudioToolWorkspace key={tool.slug} mode={tool.mode} toolName={tool.name} />;
       case 'calculator':
-        return <FinancialCalculatorWorkspace mode={tool.mode} />;
+        return <FinancialCalculatorWorkspace key={tool.slug} mode={tool.mode} />;
       case 'land-converter':
-        return <LandConverterWorkspace />;
+        return <LandConverterWorkspace key={tool.slug} />;
       case 'unit-converter':
-        return <UnitConverterWorkspace category={tool.mode as StandardUnitCategoryId} />;
+        return (
+          <UnitConverterWorkspace
+            key={tool.slug}
+            category={tool.mode as StandardUnitCategoryId}
+          />
+        );
       case 'currency':
-        return <CurrencyConverterWorkspace />;
+        return <CurrencyConverterWorkspace key={tool.slug} />;
       case 'resume':
-        return <ResumeBuilderWorkspace />;
+        return <ResumeBuilderWorkspace key={tool.slug} />;
       case 'ats':
-        return <AtsCheckerWorkspace />;
+        return <AtsCheckerWorkspace key={tool.slug} />;
       case 'developer':
-        return <DeveloperToolWorkspace mode={tool.mode} />;
+        return <DeveloperToolWorkspace key={tool.slug} mode={tool.mode} />;
       case 'text':
-        return <TextToolWorkspace mode={tool.mode} />;
+        return <TextToolWorkspace key={tool.slug} mode={tool.mode} />;
       case 'qr-barcode':
-        return <QrBarcodeWorkspace mode={tool.mode as 'qr' | 'barcode'} />;
+        return <QrBarcodeWorkspace key={tool.slug} mode={tool.mode as 'qr' | 'barcode'} />;
       default:
         return null;
     }

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AlertCircle, Check, CheckCircle2, Copy, RefreshCw, RotateCcw } from 'lucide-react';
+import { copyTextToClipboard } from '../../utils/clipboard';
 
 interface DeveloperToolWorkspaceProps {
   mode: string;
@@ -143,9 +144,10 @@ export const DeveloperToolWorkspace: React.FC<DeveloperToolWorkspaceProps> = ({ 
   const [regexSample, setRegexSample] = useState('Reach us at support@example.com or billing@toolnest.dev for inquiries.');
 
   const copyOut = async (text: string) => {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+    if (await copyTextToClipboard(text)) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    }
   };
 
   // JSON / Base64 / URL / HTML live computed output

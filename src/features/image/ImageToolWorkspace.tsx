@@ -355,7 +355,7 @@ export const ImageToolWorkspace: React.FC<ImageToolWorkspaceProps> = ({ mode, to
     const zip = new JSZip();
     results.forEach((item) => zip.file(item.outputName, item.outputBlob));
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    triggerBlobDownload(zipBlob, `toolnest-images-${mode}.zip`);
+    triggerBlobDownload(zipBlob, `toolcabin-images-${mode}.zip`);
   };
 
   const ratioStr = useMemo(() => {

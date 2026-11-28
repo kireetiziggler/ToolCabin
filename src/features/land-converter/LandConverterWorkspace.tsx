@@ -8,6 +8,7 @@ import {
   type LandRegionId,
 } from '../../config/landUnitsConfig';
 import { convertLandArea, convertLandAreaToAll, formatUnitNumber } from './unitEngine';
+import { copyTextToClipboard } from '../../utils/clipboard';
 
 export const LandConverterWorkspace: React.FC = () => {
   const [regionId, setRegionId] = useState<LandRegionId>('tirupati-rayalaseema');
@@ -66,9 +67,10 @@ export const LandConverterWorkspace: React.FC = () => {
   };
 
   const copyResult = async (id: string, text: string) => {
-    await navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 1600);
+    if (await copyTextToClipboard(text)) {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1600);
+    }
   };
 
   const fromUnitObj = allUnits.find((u) => u.id === fromUnit);

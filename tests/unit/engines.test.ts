@@ -6,18 +6,29 @@ import {
   calculatePercentageChange,
   calculateHraExemption,
   calculateGratuity,
+  calculatePfCorpus,
+  calculateSimpleInterest,
+  calculateCompoundInterest,
   calculateGst,
   calculateEmi,
   calculateFd,
   calculateRd,
   calculateSipReturn,
   calculateLoanEligibility,
+  formatINR,
 } from '../../src/features/calculators/financialEngine';
 import {
+  STANDARD_UNIT_CATEGORIES,
   convertLandArea,
   convertLandAreaToAll,
   convertStandardUnit,
+  type StandardUnitCategoryId,
 } from '../../src/features/land-converter/unitEngine';
+import { extractYouTubeVideoId } from '../../src/features/youtube/YouTubeAssistantWorkspace';
+import { PDFDocument, StandardFonts, degrees } from '@cantoo/pdf-lib';
+import QRCode from 'qrcode';
+import { marked } from 'marked';
+import { Document, Packer, Paragraph } from 'docx';
 import { analyzeResumeHeuristic } from '../../src/features/ats-checker/atsEngine';
 import {
   parsePageRange,
@@ -414,3 +425,134 @@ describe('Monetization Separation & Capacitor Platform Safety', () => {
     expect(resolveApiUrl('api/youtube/oembed?id=dQw4w9WgXcQ')).toBe('/api/youtube/oembed?id=dQw4w9WgXcQ');
   });
 });
+
+describe('Full Tool Registry & Engine Integrity Audit (All 129 Tools)', () => {
+  it('validates unique slugs, valid categories, supported engines, and SEO metadata for every registered tool', () => {
+    const validCategories = new Set(TOOL_CATEGORIES.map((c) => c.id));
+    const supportedEngines = new Set([
+      'pdf',
+      'image',
+      'video',
+      'audio',
+      'calculator',
+      'land-converter',
+      'unit-converter',
+      'currency',
+      'resume',
+      'ats',
+      'text',
+      'developer',
+      'qr-barcode',
+      'youtube',
+    ]);
+    const seenSlugs = new Set<string>();
+
+    expect(TOOLS_REGISTRY.length).toBeGreaterThanOrEqual(120);
+    for (const tool of TOOLS_REGISTRY) {
+      expect(seenSlugs.has(tool.slug)).toBe(false);
+      seenSlugs.add(tool.slug);
+      expect(validCategories.has(tool.category)).toBe(true);
+      expect(supportedEngines.has(tool.engine)).toBe(true);
+      expect(tool.name.trim().length).toBeGreaterThan(2);
+      expect(tool.shortDescription.trim().length).toBeGreaterThan(10);
+      expect(tool.mode.trim().length).toBeGreaterThan(0);
+
+      const category = getCategoryMeta(tool.category);
+      const seo = generateMetadata({ tool, category, origin: 'https://toolcabin.app' });
+      expect(seo.title).toContain(tool.name);
+      expect(seo.description.length).toBeLessThanOrEqual(160);
+    }
+  });
+
+  it('extracts 11-character YouTube Video IDs across all official URL formats and rejects invalid input', () => {
+    expect(extractYouTubeVideoId('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('https://youtu.be/dQw4w9WgXcQ?si=test123')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('https://www.youtube.com/shorts/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('https://www.youtube.com/live/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('https://www.youtube.com/embed/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('https://m.youtube.com/watch?v=dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('https://music.youtube.com/watch?v=dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('Watch this https://youtu.be/dQw4w9WgXcQ right now')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('https://example.com/watch?v=dQw4w9WgXcQ')).toBeNull();
+    expect(extractYouTubeVideoId('not-a-valid-id')).toBeNull();
+  });
+
+  it('verifies every standard unit converter category produces finite results across all units', () => {
+    const categories = Object.keys(STANDARD_UNIT_CATEGORIES) as StandardUnitCategoryId[];
+    expect(categories.length).toBeGreaterThanOrEqual(8);
+    for (const catId of categories) {
+      const spec = STANDARD_UNIT_CATEGORIES[catId];
+      expect(spec.units.length).toBeGreaterThanOrEqual(2);
+      const first = spec.units[0].id;
+      for (const unit of spec.units) {
+        const forward = convertStandardUnit(catId, 100, first, unit.id);
+        const back = convertStandardUnit(catId, forward, unit.id, first);
+        expect(Number.isFinite(forward)).toBe(true);
+        expect(back).toBeCloseTo(100, 3);
+      }
+    }
+  });
+
+  it('verifies PF corpus, simple/compound interest, and INR formatting', () => {
+    const pf = calculatePfCorpus({
+      monthlyBasic: 40_000,
+      employeePercent: 12,
+      employerPercent: 12,
+      annualInterestRate: 8.25,
+      years: 10,
+    });
+    expect(pf.maturityBalance).toBeGreaterThan(pf.totalContribution);
+
+    const si = calculateSimpleInterest(100_000, 10, 2);
+    expect(si.interest).toBe(20_000);
+    expect(si.totalAmount).toBe(120_000);
+
+    const ci = calculateCompoundInterest(100_000, 10, 2, 1);
+    expect(ci.totalAmount).toBeCloseTo(121_000, 1);
+    expect(formatINR(125000)).toContain('₹');
+  });
+
+  it('smoke-tests real PDF, QR Code, Markdown, and DOCX processing libraries end-to-end', async () => {
+    // 1. PDF creation, merge, rotation, and text watermarking via @cantoo/pdf-lib
+    const pdfA = await PDFDocument.create();
+    const font = await pdfA.embedFont(StandardFonts.Helvetica);
+    const pageA = pdfA.addPage([595, 842]);
+    pageA.drawText('ToolCabin PDF Test Page 1', { x: 50, y: 760, size: 16, font });
+    pageA.setRotation(degrees(90));
+    const bytesA = await pdfA.save();
+
+    const pdfB = await PDFDocument.create();
+    pdfB.addPage([595, 842]);
+    const bytesB = await pdfB.save();
+
+    const merged = await PDFDocument.create();
+    const loadedA = await PDFDocument.load(bytesA, { ignoreEncryption: true });
+    const loadedB = await PDFDocument.load(bytesB, { ignoreEncryption: true });
+    const [copiedA] = await merged.copyPages(loadedA, [0]);
+    const [copiedB] = await merged.copyPages(loadedB, [0]);
+    merged.addPage(copiedA);
+    merged.addPage(copiedB);
+    const mergedBytes = await merged.save();
+    expect(mergedBytes.length).toBeGreaterThan(500);
+
+    const reloaded = await PDFDocument.load(mergedBytes);
+    expect(reloaded.getPageCount()).toBe(2);
+
+    // 2. QR Code SVG generation
+    const qrSvg = await QRCode.toString('https://toolcabin.app', { type: 'svg' });
+    expect(qrSvg).toContain('<svg');
+
+    // 3. Markdown rendering
+    const renderedHtml = await marked.parse('# ToolCabin\n\n- Fast\n- Local');
+    expect(renderedHtml).toContain('<h1>ToolCabin</h1>');
+
+    // 4. DOCX generation via docx Packer
+    const doc = new Document({
+      sections: [{ children: [new Paragraph('ToolCabin Resume Export Test')] }],
+    });
+    const docxBuffer = await Packer.toBuffer(doc);
+    expect(docxBuffer.byteLength).toBeGreaterThan(1000);
+  });
+});
+

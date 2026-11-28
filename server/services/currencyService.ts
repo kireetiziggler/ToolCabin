@@ -167,6 +167,40 @@ async function fetchFromFallbackProvider(base: string): Promise<ExchangeRatesPay
   };
 }
 
+async function fetchFromCdnFallbackProvider(base: string): Promise<ExchangeRatesPayload> {
+  const lower = base.toLowerCase();
+  const url = `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${encodeURIComponent(
+    lower
+  )}.json`;
+  const res = await fetchWithTimeout(url);
+  if (!res.ok) {
+    throw new Error(`CDN currency provider returned status ${res.status}`);
+  }
+  const json = (await res.json()) as Record<string, unknown>;
+  const rawRates = json[lower];
+  if (!rawRates || typeof rawRates !== 'object') {
+    throw new Error('Unexpected response payload from CDN currency provider');
+  }
+  const normalizedRates: Record<string, number> = { [base]: 1 };
+  for (const [k, v] of Object.entries(rawRates as Record<string, unknown>)) {
+    const code = k.toUpperCase();
+    if (/^[A-Z]{3}$/.test(code) && typeof v === 'number' && Number.isFinite(v) && v > 0) {
+      normalizedRates[code] = v;
+    }
+  }
+  const dateStr = typeof json.date === 'string' ? json.date : '';
+  return {
+    base,
+    rates: normalizedRates,
+    provider: 'Currency API (jsDelivr Public Reference Feed)',
+    providerUrl: 'https://github.com/fawazahmed0/exchange-api',
+    lastUpdatedUtc: dateStr ? new Date(`${dateStr}T16:00:00Z`).toISOString() : new Date().toISOString(),
+    cachedAtUtc: new Date().toISOString(),
+    disclaimer:
+      'Indicative public reference rates for informational use only. Actual bank, forex, and card transaction rates will differ.',
+  };
+}
+
 export async function getExchangeRates(rawBase: string): Promise<ExchangeRatesPayload> {
   const base = rawBase.trim().toUpperCase();
   if (!isValidCurrencyCode(base)) {
@@ -183,7 +217,11 @@ export async function getExchangeRates(rawBase: string): Promise<ExchangeRatesPa
   try {
     payload = await fetchFromPrimaryProvider(base);
   } catch {
-    payload = await fetchFromFallbackProvider(base);
+    try {
+      payload = await fetchFromFallbackProvider(base);
+    } catch {
+      payload = await fetchFromCdnFallbackProvider(base);
+    }
   }
 
   cache.set(base, { data: payload, expiresAt: now + getCacheTtlMs() });

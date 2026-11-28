@@ -37,7 +37,7 @@ export const AtsCheckerWorkspace: React.FC = () => {
         ]);
         pdfjs.GlobalWorkerOptions.workerSrc = workerUrlMod.default;
         const buf = await file.arrayBuffer();
-        const pdf = await pdfjs.getDocument({ data: buf }).promise;
+        const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         const pages: string[] = [];
         for (let i = 1; i <= pdf.numPages; i++) {
           const page = await pdf.getPage(i);

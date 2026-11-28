@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRightLeft, Check, Copy } from 'lucide-react';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
   STANDARD_UNIT_CATEGORIES,
   convertStandardUnit,
@@ -43,9 +44,10 @@ export const UnitConverterWorkspace: React.FC<UnitConverterWorkspaceProps> = ({ 
   );
 
   const copyText = async (id: string, text: string) => {
-    await navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 1500);
+    if (await copyTextToClipboard(text)) {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1500);
+    }
   };
 
   const toObj = spec.units.find((u) => u.id === toUnit);

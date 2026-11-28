@@ -209,16 +209,23 @@ export const VideoToolWorkspace: React.FC<VideoToolWorkspaceProps> = ({ mode, to
     const count = 6;
     const items: Array<{ time: number; url: string; blob: Blob }> = [];
     try {
+      const safeDuration = Number.isFinite(meta.duration) && meta.duration > 0 ? meta.duration : 1;
       for (let i = 0; i < count; i++) {
-        const t = (meta.duration * (i + 0.5)) / count;
-        await new Promise<void>((resolve) => {
-          const onSeeked = () => {
-            v.removeEventListener('seeked', onSeeked);
-            resolve();
-          };
-          v.addEventListener('seeked', onSeeked);
-          v.currentTime = t;
-        });
+        const t = (safeDuration * (i + 0.5)) / count;
+        if (Math.abs(v.currentTime - t) > 0.02) {
+          await new Promise<void>((resolve) => {
+            let settled = false;
+            const finish = () => {
+              if (settled) return;
+              settled = true;
+              v.removeEventListener('seeked', finish);
+              resolve();
+            };
+            v.addEventListener('seeked', finish);
+            setTimeout(finish, 1500);
+            v.currentTime = t;
+          });
+        }
         const canvas = document.createElement('canvas');
         canvas.width = v.videoWidth;
         canvas.height = v.videoHeight;
@@ -379,10 +386,20 @@ export const VideoToolWorkspace: React.FC<VideoToolWorkspaceProps> = ({ mode, to
             : hiddenVideo.duration;
         const clipDuration = Math.max(0.2, clipEnd - clipStart);
 
-        hiddenVideo.currentTime = clipStart;
-        await new Promise<void>((res) => {
-          hiddenVideo.onseeked = () => res();
-        });
+        if (Math.abs(hiddenVideo.currentTime - clipStart) > 0.02) {
+          await new Promise<void>((res) => {
+            let done = false;
+            const finish = () => {
+              if (done) return;
+              done = true;
+              hiddenVideo.onseeked = null;
+              res();
+            };
+            hiddenVideo.onseeked = finish;
+            setTimeout(finish, 1500);
+            hiddenVideo.currentTime = clipStart;
+          });
+        }
 
         setStatusMsg(
           isJoin

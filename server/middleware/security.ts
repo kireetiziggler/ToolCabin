@@ -27,7 +27,7 @@ export function securityHeaders(_req: Request, res: Response, next: NextFunction
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob: https://i.ytimg.com https://img.youtube.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
       "media-src 'self' blob: data: https://googleads.g.doubleclick.net",
-      "connect-src 'self' blob: data: https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google",
+      "connect-src 'self' blob: data: https://open.er-api.com https://api.frankfurter.app https://cdn.jsdelivr.net https://noembed.com https://i.ytimg.com https://img.youtube.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google",
       "worker-src 'self' blob:",
       "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google https://www.google.com",
       "object-src 'none'",

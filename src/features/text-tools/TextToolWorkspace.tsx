@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
+import { copyTextToClipboard } from '../../utils/clipboard';
 
 interface TextToolWorkspaceProps {
   mode: string;
@@ -53,9 +54,10 @@ export const TextToolWorkspace: React.FC<TextToolWorkspaceProps> = ({ mode }) =>
   }, [mode, text]);
 
   const copyValue = async (val: string) => {
-    await navigator.clipboard.writeText(val);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+    if (await copyTextToClipboard(val)) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    }
   };
 
   // LOREM IPSUM GENERATOR

@@ -10,7 +10,7 @@ interface QrBarcodeWorkspaceProps {
 
 export const QrBarcodeWorkspace: React.FC<QrBarcodeWorkspaceProps> = ({ mode }) => {
   // QR state
-  const [qrText, setQrText] = useState('https://toolnest.app');
+  const [qrText, setQrText] = useState('https://toolcabin.app');
   const [qrSize, setQrSize] = useState(280);
   const [qrFg, setQrFg] = useState('#0f172a');
   const [qrBg, setQrBg] = useState('#ffffff');
@@ -19,7 +19,7 @@ export const QrBarcodeWorkspace: React.FC<QrBarcodeWorkspaceProps> = ({ mode }) 
   const [qrSvg, setQrSvg] = useState('');
 
   // Barcode state
-  const [barcodeVal, setBarcodeVal] = useState('TOOLNEST-2026');
+  const [barcodeVal, setBarcodeVal] = useState('TOOLCABIN-2026');
   const [barcodeFmt, setBarcodeFmt] = useState<'CODE128' | 'EAN13' | 'UPC' | 'CODE39'>('CODE128');
   const [barcodeError, setBarcodeError] = useState<string | null>(null);
   const barcodeSvgRef = useRef<SVGSVGElement | null>(null);
@@ -74,15 +74,19 @@ export const QrBarcodeWorkspace: React.FC<QrBarcodeWorkspaceProps> = ({ mode }) 
   }, [mode, barcodeVal, barcodeFmt]);
 
   if (mode === 'qr') {
-    const downloadQrPng = async () => {
+    const downloadQrPng = () => {
       if (!qrDataUrl) return;
-      const blob = await fetch(qrDataUrl).then((r) => r.blob());
-      triggerBlobDownload(blob, 'toolnest-qrcode.png');
+      const [header, base64] = qrDataUrl.split(',');
+      const mime = header?.match(/data:([^;]+)/)?.[1] || 'image/png';
+      const binary = atob(base64 || '');
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      triggerBlobDownload(new Blob([bytes], { type: mime }), 'toolcabin-qrcode.png');
     };
 
     const downloadQrSvg = () => {
       if (!qrSvg) return;
-      triggerBlobDownload(new Blob([qrSvg], { type: 'image/svg+xml' }), 'toolnest-qrcode.svg');
+      triggerBlobDownload(new Blob([qrSvg], { type: 'image/svg+xml' }), 'toolcabin-qrcode.svg');
     };
 
     return (
